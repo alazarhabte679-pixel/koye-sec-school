@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Koye Feche Secondary School Portal</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --text: #0f172a; --text-muted: #475569; --card: #ffffff;
+      --card-border: #e2e8f0; --primary: #2563eb; --primary-hover: #1d4ed8;
+      --primary-light: rgba(37, 99, 235, 0.1); --header-bg: rgba(255, 255, 255, 0.8);
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); --radius: 16px; 
+      --glow: rgba(37, 99, 235, 0.5); /* Easy on the eyes custom blue glow */
+    }
+    body.dark {
+      --bg: #070a12; --text: #f1f5f9; --text-muted: #64748b; --card: #0d1527;
+      --card-border: #1e293b; --primary: #3b82f6; --primary-hover: #60a5fa;
+      --primary-light: rgba(59, 130, 246, 0.15); --header-bg: rgba(7, 10, 18, 0.8);
+      --shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5); --glow: rgba(59, 130, 246, 0.6);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; position: relative; transition: background 0.3s; }
+    #particle-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+    
+    header { display: flex; justify-content: space-between; align-items: center; padding: 1.2rem 5%; background: var(--header-bg); backdrop-filter: blur(20px); border-bottom: 1px solid var(--card-border); position: sticky; top: 0; z-index: 50; }
+    .logo { display: flex; align-items: center; gap: 10px; }
+    
+    nav { display: flex; gap: 12px; align-items: center; }
+    nav button { background: transparent; color: var(--text-muted); border: 1px solid transparent; padding: 0.6rem 1.2rem; border-radius: 12px; cursor: pointer; font-weight: 600; transition: all 0.3s ease; }
+    nav button.active-nav { background: var(--primary-light); color: var(--primary); }
+    
+    /* 🌟 Premium Easy-on-the-Eye Blue Hovering Lights for Buttons */
+    .download-btn { 
+      background: var(--primary); 
+      color: white !important; 
+      text-decoration: none; 
+      padding: 0.8rem 1.6rem; 
+      border-radius: 12px; 
+      font-weight: 600; 
+      border: none; 
+      cursor: pointer; 
+      display: inline-block;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 0px var(--glow);
+    }
+    .download-btn:hover { 
+      background: var(--primary-hover); 
+      transform: translateY(-2px);
+      box-shadow: 0 0 20px var(--glow); /* Beautiful blue glowing hover effect */
+    }
+
+    .hero { padding: 3rem 5% 1.5rem; text-align: center; position: relative; z-index: 10; }
+    .hero h2 { font-size: 2.5rem; font-weight: 800; background: linear-gradient(135deg, var(--text) 30%, var(--primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 5% 5rem; position: relative; z-index: 10; }
+    .section { display: none; opacity: 0; }
+    .section.active { display: block; opacity: 1; transition: opacity 0.4s ease; }
+    .detailed-content { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius); padding: 2.5rem; box-shadow: var(--shadow); }
+    
+    /* 📊 Custom School Stats Numbers Grid */
+    .school-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.5rem; margin: 2rem 0; }
+    .stat-card { background: var(--bg); border: 1px solid var(--card-border); padding: 1.5rem; border-radius: 12px; text-align: center; }
+    .stat-card h4 { font-size: 2rem; color: var(--primary); font-weight: 800; }
+    .stat-card p { font-size: 0.9rem; color: var(--text-muted); margin-top: 5px; }
+
+    /* 🖼️ Animated Pictures Gallery Section */
+    .home-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 2.5rem; }
+    .gallery-box { overflow: hidden; border-radius: var(--radius); border: 1px solid var(--card-border); box-shadow: var(--shadow); position: relative; background: var(--bg); }
+    .gallery-box img { width: 100%; height: 220px; object-fit: cover; transition: all 0.5s ease; animation: floatSmooth 6s ease-in-out infinite alternate; }
+    .gallery-box:hover img { transform: scale(1.05); }
+    .gallery-caption { padding: 1rem; background: var(--card); border-top: 1px solid var(--card-border); font-weight: 600; font-size: 0.95rem; text-align: center; }
+
+    @keyframes floatSmooth {
+      0% { transform: translateY(0px); }
+      100% { transform: translateY(-8px); }
+    }
+
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-top: 1.5rem; }
+    .card { background: var(--card); border: 1px solid var(--card-border); padding: 1.8rem; border-radius: var(--radius); cursor: pointer; transition: transform 0.2s; }
+    .card:hover { transform: translateY(-4px); border-color: var(--primary); }
+    .back-btn { background: none; border: none; color: var(--primary); font-weight: 600; cursor: pointer; margin-bottom: 1.5rem; }
+    .note-box { background: var(--bg); border-left: 4px solid var(--primary); padding: 1.2rem; border-radius: 0 12px 12px 0; margin-bottom: 1rem; position: relative; }
+    .video-container { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 12px; margin-top: 0.5rem; }
+    .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+    input, select, textarea { width: 100%; padding: 0.8rem; border-radius: 10px; border: 1px solid var(--card-border); background: var(--bg); color: var(--text); margin-top: 0.3rem; }
+    .admin-badge { background: #ef4444 !important; color: white !important; font-size: 0.8rem; padding: 4px 10px; border-radius: 8px; margin-left: 8px; }
+    .delete-action-btn { background: #ef4444; color: white; border: none; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; margin-top: 8px; font-weight: bold; }
+    .delete-action-btn:hover { background: #b91c1c; }
+  </style>
+</head>
+<body class="dark">
+  <canvas id="particle-canvas"></canvas>
+
+  <header>
+    <div class="logo">
+      <img src="logo.jpg" alt="Logo" style="width: 40px; height: 40px; border-radius: 50%;">
+      <h1 style="font-size: 1.2rem; font-weight: 800;">Koye Feche Secondary</h1>
+    </div>
+    <nav>
+      <button id="nav-home" class="active-nav" onclick="show('home')">Home</button>
+      <button id="nav-login" class="download-btn" style="padding: 0.5rem 1.2rem;" onclick="show('login')">Portal Login</button>
+      <button id="nav-dashboard" onclick="show('dashboard')" style="display: none;">📊 Dashboard</button>
+      <button id="nav-admin" onclick="show('admin-panel')" style="display: none; color: #ef4444;">🛠️ Admin Workspace</button>
+      <button id="nav-logout" onclick="handleLogout()" style="display: none; background: #ef4444; color: white;">Logout</button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h2 id="main-portal-heading">Koye Feche Academic Network</h2>
+    <p style="color: var(--text-muted); margin-top: 5px;">Grade 10 Section I Custom Resource & Learning Management Hub.</p>
+  </section>
+
+  <main class="container">
+    <div id="home" class="section active">
+      <div class="detailed-content" style="text-align: center;">
+        
+        <h3>Welcome to the Student & Faculty Gateway</h3>
+        <p style="margin: 1rem 0 2rem; color: var(--text-muted);">
+          Access verified department resources, live worksheets, announcements, and direct video materials.
+        </p>
+       <div>
+        <div>
+          <img src="welcome.jpg" alt="Welcome Image" style="width: 100%; max-width: 600px; border-radius: var(--radius); box-shadow: var(--shadow);">
+        </div>
+       </div>
+        <div class="school-stats-grid">
+          <div class="stat-card">
+            <h4>60+</h4>
+            <p>Active Section Students</p>
+          </div>
+          <div class="stat-card">
+            <h4>4</h4>
+            <p>Core Subject Departments</p>
+          </div>
+          <div class="stat-card">
+            <h4>100%</h4>
+            <p>Secure Resource Delivery</p>
+          </div>
+        </div>
+
+        <button onclick="show('login')" class="download-btn" style="margin-top: 1rem;">🔐 Open Secure Gateway</button>
+      </div>
+    </div>
+
+    <div id="login" class="section">
+      <div class="detailed-content" style="max-width: 420px; margin: 0 auto;">
+        <h3 style="text-align: center;">Identity Authentication</h3>
+        <form onsubmit="handleLogin(event)" style="margin-top: 1.5rem;">
+          <div>
+            <label style="font-size:0.9rem; font-weight:600;">System Email Identity</label>
+            <input type="email" id="email" placeholder="identity@shaggar.edu.et" required>
+          </div>
+          <div style="margin-top: 1rem; margin-bottom: 1.5rem;">
+            <label style="font-size:0.9rem; font-weight:600;">Security Keycode</label>
+            <input type="password" id="password" placeholder="••••" required>
+          </div>
+          <button type="submit" class="download-btn" style="width: 100%;">Verify Profile</button>
+        </form>
+        <p id="loginError" style="color: #ef4444; margin-top: 1rem; display: none; text-align: center; font-weight: 600;"></p>
+      </div>
+    </div>
+
+    <div id="dashboard" class="section">
+      <div class="detailed-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--card-border); padding-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <h3 id="studentName" style="font-size: 1.8rem; font-weight: 800;">Student Workspace</h3>
+            <p id="studentID" style="color: var(--text-muted); font-family: monospace;">ID: --</p>
+          </div>
+          <div style="background: var(--primary-light); padding: 0.8rem 1.5rem; border-radius: var(--radius); text-align: center;">
+            <p style="font-size: 0.75rem; font-weight: 700; color: var(--primary);">SYSTEM GPA</p>
+            <h4 id="studentGPA" style="font-size: 1.8rem; font-weight: 900; color: var(--primary);">--</h4>
+          </div>
+        </div>
+
+        <h3 style="margin-top: 2.5rem; font-size: 1.3rem;">📚 Core Department Repositories</h3>
+        <div class="cards-grid">
+          <div class="card" onclick="openSubject('math')"><span>📐</span><h4>Mathematics</h4><p style="color:var(--text-muted); font-size:0.85rem;">Notes, Videos & Sheets</p></div>
+          <div class="card" onclick="openSubject('chem')"><span>🧪</span><h4>Organic Chemistry</h4><p style="color:var(--text-muted); font-size:0.85rem;">Notes, Videos & Sheets</p></div>
+          <div class="card" onclick="openSubject('phy')"><span>⚡</span><h4>General Physics</h4><p style="color:var(--text-muted); font-size:0.85rem;">Notes, Videos & Sheets</p></div>
+          <div class="card" onclick="openSubject('bio')"><span>🌿</span><h4>Natural Biology</h4><p style="color:var(--text-muted); font-size:0.85rem;">Notes, Videos & Sheets</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="admin-panel" class="section">
+      <div class="detailed-content">
+        <h2 style="color: #ef4444; border-bottom: 2px solid #ef4444; padding-bottom: 0.5rem; font-weight: 800;">🛠️ Faculty Release Desk (Admin Only)</h2>
+        <p style="margin-top: 0.5rem; color: var(--text-muted);">Draft shortcuts, deploy worksheets/PDFs, and release video embeds safely to students.</p>
+        
+        <div style="margin-top: 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem;">
+          <div style="background: var(--bg); padding: 1.5rem; border-radius: var(--radius); border: 1px solid var(--card-border);">
+            <h4 style="font-weight: 700; margin-bottom: 1rem;">📢 Broadcast New Asset</h4>
+            
+            <label style="font-size:0.85rem; font-weight:600;">Target Subject Branch</label>
+            <select id="resSubject">
+              <option value="math">📐 Mathematics</option>
+              <option value="chem">🧪 Organic Chemistry</option>
+              <option value="phy">⚡ General Physics</option>
+              <option value="bio">🌿 Natural Biology</option>
+            </select>
+
+            <label style="font-size:0.85rem; font-weight:600; display:block; margin-top:1rem;">Material Element Category</label>
+            <select id="resType">
+              <option value="note">📝 Short Executive Summary Note</option>
+              <option value="video">📺 YouTube Video Embed Link</option>
+              <option value="worksheet">📥 Downloadable Homework Worksheet / PDF Textbook</option>
+            </select>
+
+            <label style="font-size:0.85rem; font-weight:600; display:block; margin-top:1rem;">Topic Asset Title</label>
+            <input type="text" id="resTitle" placeholder="e.g. Hydrocarbon Reactions / Unit 2 Textbook">
+
+            <label style="font-size:0.85rem; font-weight:600; display:block; margin-top:1rem;">Content Data / File Path Pointer</label>
+            <textarea id="resContent" rows="4" placeholder="For Notes: Write summary text&#10;For Videos: Paste link&#10;For PDFs: Put link path"></textarea>
+
+            <button onclick="publishResource()" class="download-btn" style="width: 100%; margin-top: 1.5rem; background:#ef4444;">🚀 Deploy To Web Portal</button>
+          </div>
+
+          <div>
+            <h4 style="font-weight:700; margin-bottom:1rem;">🌍 Currently Live Across Network</h4>
+            <div id="adminLiveFeed" style="max-height: 420px; overflow-y: auto; display:flex; flex-direction:column; gap:0.8rem;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="subject-view" class="section">
+      <div class="detailed-content">
+        <button class="back-btn" onclick="returnToDashboard()">← Back to Dashboard</button>
+        <h2 id="viewSubjectHeader" style="text-transform: capitalize; margin-bottom: 1.5rem;">Subject Department</h2>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+          <div>
+            <h3 style="font-size:1.2rem; font-weight:700; color:var(--primary); margin-bottom:1rem; border-bottom:1px solid var(--card-border); padding-bottom:0.4rem;">📝 Lecture Quick Notes</h3>
+            <div id="notesContainer"></div>
+          </div>
+          <div>
+            <h3 style="font-size:1.2rem; font-weight:700; color:var(--primary); margin-bottom:1rem; border-bottom:1px solid var(--card-border); padding-bottom:0.4rem;">📥 Reference PDFs & Sheets</h3>
+            <div id="worksheetsContainer"></div>
+          </div>
+          <div>
+            <h3 style="font-size:1.2rem; font-weight:700; color:var(--primary); margin-bottom:1rem; border-bottom:1px solid var(--card-border); padding-bottom:0.4rem;">📺 Video Screening Panel</h3>
+            <div id="videosContainer"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const API_URL = window.location.origin + '/api';
+    let databaseResourcesCache = [];
+    let activeSubjectView = "";
+    let currentUserRole = "student";
+
+    function show(id) {
+      document.querySelectorAll('.section').forEach(s => { s.style.opacity = 0; s.style.display = 'none'; });
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active-nav'));
+      
+      const target = document.getElementById(id);
+      if (target) { target.style.display = 'block'; setTimeout(() => target.style.opacity = 1, 40); }
+      const navBtn = document.getElementById(`nav-${id}`);
+      if (navBtn) navBtn.classList.add('active-nav');
+    }
+
+    async function handleLogin(event) {
+      event.preventDefault();
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const errEl = document.getElementById('loginError');
+      errEl.style.display = 'none';
+
+      try {
+        const res = await fetch(`${API_URL}/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message);
+        
+        localStorage.setItem('schoolToken', data.token);
+        authorizeSessionRouting(data.user);
+      } catch (err) { errEl.textContent = err.message; errEl.style.display = 'block'; }
+    }
+
+    function authorizeSessionRouting(user) {
+      currentUserRole = user.role;
+      document.getElementById('nav-home').style.display = 'none';
+      document.getElementById('nav-login').style.display = 'none';
+      document.getElementById('nav-logout').style.display = 'block';
+
+      if (user.role === 'admin') {
+        document.getElementById('nav-admin').style.display = 'block';
+        document.getElementById('nav-dashboard').style.display = 'block';
+        document.getElementById('studentName').innerHTML = `${user.name} <span class="admin-badge">Faculty Master</span>`;
+        document.getElementById('studentID').textContent = `Staff UID: ${user.studentId}`;
+        document.getElementById('studentGPA').textContent = "ADMIN";
+        show('admin-panel');
+      } else {
+        document.getElementById('nav-admin').style.display = 'none';
+        document.getElementById('nav-dashboard').style.display = 'block';
+        document.getElementById('studentName').textContent = `Welcome, ${user.name}`;
+        document.getElementById('studentID').textContent = `StudentID: ${user.studentId}`;
+        document.getElementById('studentGPA').textContent = Number(user.gpa).toFixed(2);
+        show('dashboard');
+      }
+      loadGlobalResourcesPipeline();
+    }
+
+    async function loadGlobalResourcesPipeline() {
+      try {
+        const res = await fetch(`${API_URL}/resources`);
+        databaseResourcesCache = await res.json();
+        syncAdminLiveFeed();
+        if (activeSubjectView) renderSubjectDataDOM(activeSubjectView);
+      } catch (err) { console.error("Failed syncing memory:", err); }
+    }
+
+    async function publishResource() {
+      const token = localStorage.getItem('schoolToken');
+      const subject = document.getElementById('resSubject').value;
+      const type = document.getElementById('resType').value;
+      const title = document.getElementById('resTitle').value.trim();
+      let content = document.getElementById('resContent').value.trim();
+
+      if (!title || !content) return alert('Missing fields.');
+      
+      if (type === 'video' && content.includes('watch?v=')) {
+        content = content.replace('watch?v=', 'embed/');
+      }
+
+      const res = await fetch(`${API_URL}/resources`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ subject, type, title, content })
+      });
+
+      if (res.ok) {
+        document.getElementById('resTitle').value = "";
+        document.getElementById('resContent').value = "";
+        loadGlobalResourcesPipeline();
+      } else { alert("Failed operation."); }
+    }
+
+    async function deleteResourceItem(id) {
+      if (!confirm("Delete resource permanently?")) return;
+      const token = localStorage.getItem('schoolToken');
+      const res = await fetch(`${API_URL}/resources/${id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (res.ok) loadGlobalResourcesPipeline();
+    }
+
+    function syncAdminLiveFeed() {
+      const feed = document.getElementById('adminLiveFeed');
+      if (!feed) return;
+      feed.innerHTML = "";
+      if (databaseResourcesCache.length === 0) {
+        feed.innerHTML = `<p style="font-size:0.85rem; color:var(--text-muted);">No materials online.</p>`;
+        return;
+      }
+      databaseResourcesCache.slice().reverse().forEach(item => {
+        const div = document.createElement('div');
+        div.style.background = 'var(--card)';
+        div.style.padding = '0.8rem';
+        div.style.borderRadius = '8px';
+        div.style.border = '1px solid var(--card-border)';
+        div.innerHTML = `
+          <span style="font-size:0.8rem; font-weight:700; color:#ef4444;">[${item.subject.toUpperCase()} - ${item.type.toUpperCase()}]</span> 
+          <p style="font-size:0.9rem; font-weight:600; margin-top:2px;">${item.title}</p>
+          <button class="delete-action-btn" onclick="deleteResourceItem(${item.id})">🗑️ Delete Resource</button>
+        `;
+        feed.appendChild(div);
+      });
+    }
+
+    function openSubject(subjectKey) {
+      activeSubjectView = subjectKey;
+      const subjectTitles = { math: "📐 Advanced Mathematics", chem: "🧪 Organic Chemistry", phy: "⚡ General Physics", bio: "🌿 Natural Biology" };
+      document.getElementById('viewSubjectHeader').textContent = subjectTitles[subjectKey];
+      renderSubjectDataDOM(subjectKey);
+      show('subject-view');
+    }
+
+    function renderSubjectDataDOM(subKey) {
+      const notesBox = document.getElementById('notesContainer');
+      const sheetsBox = document.getElementById('worksheetsContainer');
+      const vidsBox = document.getElementById('videosContainer');
+
+      notesBox.innerHTML = ""; sheetsBox.innerHTML = ""; vidsBox.innerHTML = "";
+      const subItems = databaseResourcesCache.filter(r => r.subject === subKey);
+
+      const notes = subItems.filter(r => r.type === 'note');
+      const sheets = subItems.filter(r => r.type === 'worksheet');
+      const videos = subItems.filter(r => r.type === 'video');
+
+      if (notes.length === 0) notesBox.innerHTML = `<p style="color:var(--text-muted); font-size:0.9rem;">No notes available.</p>`;
+      else notes.forEach(n => {
+        notesBox.innerHTML += `<div class="note-box"><h5>📌 ${n.title}</h5><p style="font-size:0.9rem; color:var(--text-muted); margin-top:4px;">${n.content}</p></div>`;
+      });
+
+      if (sheets.length === 0) sheetsBox.innerHTML = `<p style="color:var(--text-muted); font-size:0.9rem;">No documents issued.</p>`;
+      else sheets.forEach(s => {
+        sheetsBox.innerHTML += `
+          <div class="note-box" style="border-left-color:#10b981;">
+            <h5>📄 ${s.title}</h5>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin:4px 0 8px;">Target File: ${s.content}</p>
+            <a href="${s.content}" target="_blank" class="download-btn" style="padding:4px 10px; font-size:0.8rem;">📥 View / Download PDF</a>
+          </div>`;
+      });
+
+      if (videos.length === 0) vidsBox.innerHTML = `<p style="color:var(--text-muted); font-size:0.9rem;">No video lectures.</p>`;
+      else videos.forEach(v => {
+        vidsBox.innerHTML += `<div style="margin-bottom:1.5rem;"><h5>🎬 ${v.title}</h5><div class="video-container"><iframe src="${v.content}" allowfullscreen></iframe></div></div>`;
+      });
+    }
+
+    function returnToDashboard() {
+      if(currentUserRole === 'admin') show('admin-panel');
+      else show('dashboard');
+    }
+
+    function handleLogout() {
+      localStorage.removeItem('schoolToken');
+      currentUserRole = "student";
+      activeSubjectView = "";
+      document.getElementById('nav-home').style.display = 'block';
+      document.getElementById('nav-login').style.display = 'block';
+      document.getElementById('nav-dashboard').style.display = 'none';
+      document.getElementById('nav-admin').style.display = 'none';
+      document.getElementById('nav-logout').style.display = 'none';
+      show('home');
+    }
+
+    async function verifySavedToken() {
+      const token = localStorage.getItem('schoolToken');
+      if (!token) return;
+      const res = await fetch(`${API_URL}/profile`, { headers: { 'Authorization': `Bearer ${token}` } });
+      const data = await res.json();
+      if (res.ok) authorizeSessionRouting(data.user);
+      else handleLogout();
+    }
+
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    function initCanvas() {
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+      particles = [];
+      for (let i = 0; i < 30; i++) {
+        particles.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, size: Math.random() * 2 + 1, speedX: (Math.random() - 0.5) * 0.3, speedY: (Math.random() - 0.5) * 0.3 });
+      }
+    }
+    function drawParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'rgba(59, 130, 246, 0.2)'; ctx.strokeStyle = 'rgba(59, 130, 246, 0.03)';
+      particles.forEach((p, i) => {
+        p.x += p.speedX; p.y += p.speedY;
+        if (p.x < 0 || p.x > canvas.width) p.speedX *= -1;
+        if (p.y < 0 || p.y > canvas.height) p.speedY *= -1;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); ctx.fill();
+      });
+      requestAnimationFrame(drawParticles);
+    }
+    window.addEventListener('resize', initCanvas);
+    document.addEventListener('DOMContentLoaded', () => { verifySavedToken(); initCanvas(); drawParticles(); });
+  </script>
+</body>
+</html>
